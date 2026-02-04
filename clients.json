@@ -1,0 +1,22 @@
+{
+  "Brandywine Realtor": {
+    "name": "Brandywine Realtor",
+    "id": "170002",
+    "address": "100 Main St.",
+    "city": "Conshohocken",
+    "state": "PA",
+    "zip": "17010",
+    "email": "brandy@wine.test",
+    "phone": "610-555-5555"
+  },
+  "ABC Company": {
+    "name": "ABC Company",
+    "id": "170003",
+    "address": "130 Buttercup Lane",
+    "city": "Philadelphia",
+    "state": "PA",
+    "zip": "11001",
+    "email": "",
+    "phone": "655-222-2222"
+  }
+}

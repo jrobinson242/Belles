@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belles Electrical Contractors - Invoice Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2f6fd9 0%, #1f4ea8 100%);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .preview-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            max-height: 2000px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d7dce3;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+            pointer-events: auto !important;
+            cursor: text !important;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #2f6fd9;
+            font-size: 18px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 14px;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .charges-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .charges-table thead {
+            background-color: #f5f5f5;
+        }
+
+        .charges-table th {
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .charges-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .charges-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .charge-row {
+            margin-bottom: 15px;
+        }
+
+        .charge-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr 0.5fr;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .charge-inputs input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: #2f6fd9;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #275fc0;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(47, 111, 217, 0.35);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background-color: #1f8a4c;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #1a753f;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .remove-charge {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .remove-charge:hover {
+            background-color: #c82333;
+        }
+
+        /* Invoice Preview Styles */
+        .invoice-preview {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .invoice-preview.pdf-export {
+            padding: 10px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .company-logo {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .company-info h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .company-info p {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .invoice-number {
+            text-align: right;
+            color: #333;
+        }
+
+        .invoice-number p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        .invoice-number .label {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .detail-section h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .detail-section p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .charges-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .charges-preview-table thead {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .charges-preview-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .charges-preview-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .charges-preview-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin: 30px 0;
+        }
+
+        .totals-box {
+            width: 250px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .totals-row.total-amount {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+            border-bottom: none;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        .notes-section {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+
+        .notes-section h4 {
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .notes-section p {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-section {
+                max-height: 1200px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .form-section {
+                display: none;
+            }
+
+            .preview-section {
+                max-height: none;
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+
+        .action-buttons {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .form-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .invoice-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .invoice-footer p {
+            margin: 3px 0;
+            line-height: 1.5;
+        }
+
+        .invoice-footer .company-address {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .client-management {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .client-management h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 10px;
+            background-color: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .client-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .client-management .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            width: 100%;
+            margin: 0;
+        }
+
+        .client-import-export {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+
+        .client-import-export button {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        #clientImportFile {
+            display: none;
+        }
+
+        .help-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background-color: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .help-icon:hover {
+            background-color: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 22px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .modal-body h3 {
+            color: #667eea;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .modal-body p {
+            margin: 10px 0;
+        }
+
+        .modal-body ul {
+            margin: 10px 0 10px 20px;
+            padding: 0;
+        }
+
+        .modal-body li {
+            margin: 5px 0;
+        }
+
+        .modal-body code {
+            background-color: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        .code-block {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-left: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Belles Electrical Contractors</h1>
+            <p>Time & Material Invoice Generator</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <form id="invoiceForm">
+                    <!-- Client Info Section -->
+                    <h2 style="margin-top: 0;">👤 Client Information</h2>
+
+                    <!-- Client Management -->
+                    <div class="client-management">
+                        <h3>📚 Saved Clients</h3>
+                        <select id="clientSelect" onchange="loadClient()">
+                            <option value="">-- Select a saved client --</option>
+                        </select>
+                        <div class="client-buttons">
+                            <button type="button" class="btn-danger btn-small" onclick="deleteClient()">🗑️ Delete</button>
+                        </div>
+                        <div class="client-import-export">
+                            <button type="button" class="btn-secondary" onclick="exportClients()">📤 Export JSON</button>
+                            <button type="button" class="btn-secondary" onclick="document.getElementById('clientImportFile').click()">📥 Import JSON</button>
+                        </div>
+                        <input type="file" id="clientImportFile" accept=".json" onchange="importClients()">
+                    </div> 
+
+                    <div class="form-group">
+                        <label for="clientName">Client Name</label>
+                        <input type="text" id="clientName" placeholder="Client company or individual name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientId">Client ID</label>
+                        <input type="text" id="clientId" placeholder="e.g., 001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientAddress">Address</label>
+                        <input type="text" id="clientAddress" placeholder="Street address">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientCity">City</label>
+                            <input type="text" id="clientCity" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientState">State/Province</label>
+                            <input type="text" id="clientState" placeholder="State">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clientZip">Zip Code</label>
+                            <input type="text" id="clientZip" placeholder="Zip code">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientEmail">Email</label>
+                            <input type="email" id="clientEmail" placeholder="client@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientPhone">Phone</label>
+                        <input type="tel" id="clientPhone" placeholder="Phone number">
+                    </div>
+
+                    <!-- Conditional Save Client Button -->
+                    <div id="saveClientButtonContainer" style="margin-top: 15px; display: none;">
+                        <button type="button" class="btn-success" onclick="saveClient()" style="width: 100%;">💾 Save Client</button>
+                    </div>
+
+                    <!-- Invoice Information Section -->
+                    <h2 style="margin-top: 25px;">📋 Invoice Information</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="invoiceNumber">Invoice Number</label>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="text" id="clientIdDisplay" placeholder="Client ID" style="flex: 0 0 80px; pointer-events: none;">
+                                <span style="font-weight: bold;">-</span>
+                                <input type="text" id="invoiceNumberSuffix" placeholder="e.g., 001" autocomplete="off" style="flex: 1;">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="invoiceDate">Invoice Date</label>
+                            <input type="date" id="invoiceDate" required>
+                        </div>
+                    </div>
+
+                    <!-- Project Info Section -->
+                    <h2 style="margin-top: 25px;">🏗️ Project Information</h2>
+
+                    <div class="form-group">
+                        <label for="projectDescription">Project Description</label>
+                        <textarea id="projectDescription" placeholder="Describe the project..."></textarea>
+                    </div>
+
+                    <!-- Charges Section -->
+                    <h2 style="margin-top: 25px;">💰 Charges</h2>
+
+                    <div id="chargesContainer"></div>
+
+                    <button type="button" class="btn-primary btn-small" onclick="addCharge()">+ Add Charge</button>
+
+                    <!-- Notes Section -->
+                    <h2 style="margin-top: 25px;">📝 Notes</h2>
+
+                    <div class="form-group">
+                        <label for="notes">Additional Notes</label>
+                        <textarea id="notes" placeholder="Payment terms, special instructions, thank you note, etc."></textarea>
+                    </div>
+
+                    <!-- Update Preview Button -->
+                    <div class="action-buttons" style="margin-top: 12px;">
+                        <button type="button" class="btn-success" onclick="updatePreview()">🔄 Update Preview</button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <!-- Action Buttons -->
+                <div class="action-buttons" style="margin-bottom: 12px;">
+                    <button type="button" class="btn-primary" onclick="downloadPDF()">📥 Download PDF</button>
+                    <button type="button" class="btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+                </div>
+                <div id="invoicePreview" class="invoice-preview">
+                    <div class="empty-message">Preview will appear here. Fill in the form and click "Update Preview"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Saved Clients Help</h2>
+                <button class="close-modal" onclick="closeHelpModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>How to Use Saved Clients</h3>
+                <p>Save and manage client information for quick access when creating invoices.</p>
+
+                <h3>💾 Saving a Client</h3>
+                <ul>
+                    <li>Fill in the client information form</li>
+                    <li>Click the <strong>Save Client</strong> button</li>
+                    <li>The client will be saved to your browser's local storage</li>
+                </ul>
+
+                <h3>📚 Loading a Client</h3>
+                <ul>
+                    <li>Use the dropdown to select a previously saved client</li>
+                    <li>All client fields will auto-populate</li>
+                </ul>
+
+                <h3>🗑️ Deleting a Client</h3>
+                <ul>
+                    <li>Select a client from the dropdown</li>
+                    <li>Click <strong>Delete</strong> to remove it</li>
+                </ul>
+
+                <h3>📤 Exporting Clients</h3>
+                <ul>
+                    <li>Click <strong>Export Clients</strong> to download your client list as a JSON file</li>
+                    <li>This creates a backup you can share or restore later</li>
+                </ul>
+
+                <h3>📥 Importing Clients</h3>
+                <p>Import clients from a previously exported JSON file. The file format should be:</p>
+                <div class="code-block">{
+  "Client Name 1": {
+    "name": "Client Name 1",
+    "address": "123 Main Street",
+    "city": "Philadelphia",
+    "state": "PA",
+    "zip": "19428",
+    "email": "client@example.com",
+    "phone": "555-1234"
+  },
+  "Client Name 2": {
+    "name": "Client Name 2",
+    "address": "456 Oak Avenue",
+    "city": "Chester",
+    "state": "PA",
+    "zip": "19015",
+    "email": "client2@example.com",
+    "phone": "555-5678"
+  }
+}</div>
+
+                <h3>ℹ️ Storage Notes</h3>
+                <ul>
+                    <li>All data is stored locally in your browser</li>
+                    <li>Data is not uploaded to any server</li>
+                    <li>Clearing browser data will delete saved clients</li>
+                    <li>Each browser/device has its own storage</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FILE_LOCATION = 'bellesinvoice.html';
+        // ============================================
+        // EMBEDDED CLIENTS SECTION
+        // To embed clients directly in this HTML file:
+        // 1. Click "💾 Save to HTML" button
+        // 2. Copy the generated code from the modal
+        // 3. Paste it below, replacing the empty object
+        // ============================================
+        const EMBEDDED_CLIENTS = {
+            // Paste exported embedded clients here
+            // Example format:
+            
+  "Brandywine Realtor": {
+    "name": "Brandywine Realtor",
+    "id": "170002",
+    "address": "100 Main St.",
+    "city": "Conshohocken",
+    "state": "PA",
+    "zip": "17010",
+    "email": "brandy@wine.test",
+    "phone": "610-555-5555"
+  },
+  "ABC Company": {
+    "name": "ABC Company",
+    "id": "170003", 
+    "address": "130 Buttercup Lane",
+    "city": "Philadelphia",
+    "state": "PA",
+    "zip": "11001",
+    "email": "",
+    "phone": "655-222-2222"
+  },
+  "Dunder Mifflin": {
+    "name": "Dunder Mifflin",
+    "id": "170004", 
+    "address": "100 Main St",
+    "city": "Scranton",
+    "state": "PA",
+    "zip": "13016",
+    "email": "pam@dundermifflin.test",
+    "phone": "555-555-5555"
+  },
+  "Client Name": {
+    "name": "Client Name",
+    "id": "170001",
+    "address": "123 Main St",
+    "city": "Philadelphia",
+    "state": "PA",
+    "zip": "19428",
+    "email": "client@example.com",
+    "phone": "555-1234"
+}
+        };
+        // ============================================
+
+        function addCharge() {
+            const container = document.getElementById('chargesContainer');
+            const chargeIndex = container.children.length;
+            
+            const chargeRow = document.createElement('div');
+            chargeRow.className = 'charge-row';
+            chargeRow.innerHTML = `
+                <div class="charge-inputs">
+                    <input type="text" class="chargeDescription" placeholder="Description (e.g., Labor - 4 hours at $65/hr)" required>
+                    <input type="number" class="chargeValue" placeholder="0.00" step="0.01" min="0" required>
+                    <button type="button" class="remove-charge" onclick="removeCharge(this)">Remove</button>
+                </div>
+            `;
+            
+            container.appendChild(chargeRow);
+        }
+
+        function removeCharge(button) {
+            const container = document.getElementById('chargesContainer');
+            if (container.children.length > 1) {
+                button.closest('.charge-row').remove();
+            } else {
+                alert('You must have at least one charge.');
+            }
+        }
+
+        function updatePreview() {
+            window.scrollTo(0, 0);
+            
+            // Validate required fields
+            const clientName = document.getElementById('clientName').value.trim();
+            const clientId = document.getElementById('clientId').value.trim();
+            const invoiceNumberSuffix = document.getElementById('invoiceNumberSuffix').value.trim();
+            
+            if (!clientName) {
+                alert('Please enter a client name.');
+                document.getElementById('clientName').focus();
+                return;
+            }
+            
+            if (!clientId) {
+                alert('Please enter a client ID.');
+                document.getElementById('clientId').focus();
+                return;
+            }
+            
+            if (!invoiceNumberSuffix) {
+                alert('Please enter an invoice number.');
+                document.getElementById('invoiceNumberSuffix').focus();
+                return;
+            }
+            
+            const invoiceNumber = `${clientId}-${invoiceNumberSuffix}`;
+            const invoiceDate = document.getElementById('invoiceDate').value || new Date().toLocaleDateString();
+            
+            const clientAddress = document.getElementById('clientAddress').value || '';
+            const clientCity = document.getElementById('clientCity').value || '';
+            const clientState = document.getElementById('clientState').value || '';
+            const clientZip = document.getElementById('clientZip').value || '';
+            const clientEmail = document.getElementById('clientEmail').value || '';
+            const clientPhone = document.getElementById('clientPhone').value || '';
+            
+            const projectDescription = document.getElementById('projectDescription').value || 'General electrical services';
+            const notes = document.getElementById('notes').value || '';
+
+            // Get charges
+            const charges = [];
+            const chargeRows = document.querySelectorAll('.charge-row');
+            
+            chargeRows.forEach(row => {
+                const description = row.querySelector('.chargeDescription').value;
+                const value = parseFloat(row.querySelector('.chargeValue').value) || 0;
+                
+                if (description && value > 0) {
+                    charges.push({ description, value });
+                }
+            });
+
+            // Calculate totals
+            const subtotal = charges.reduce((sum, charge) => sum + charge.value, 0);
+            const tax = subtotal * 0.00; // Set tax rate as needed (currently 0%)
+            const total = subtotal + tax;
+
+            // Build charges table HTML
+            let chargesHTML = '';
+            if (charges.length > 0) {
+                charges.forEach(charge => {
+                    chargesHTML += `
+                        <tr>
+                            <td>${charge.description}</td>
+                            <td style="text-align: right;">$${charge.value.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                chargesHTML = '<tr><td colspan="2" style="text-align: center; color: #999;">No charges added yet</td></tr>';
+            }
+
+            // Format client address
+            let fullAddress = clientAddress;
+            if (clientCity) fullAddress += (fullAddress ? ', ' : '') + clientCity;
+            if (clientState) fullAddress += (fullAddress ? ', ' : '') + clientState;
+            if (clientZip) fullAddress += (fullAddress ? ' ' : '') + clientZip;
+
+            // Build preview HTML
+            const previewHTML = `
+                <div class="invoice-header">
+                    <div class="company-info">
+                        <img src="https://www.teambelles.com/wp-content/uploads/2023/01/logo.png" alt="Belles Electrical Contractors" class="company-logo">
+                       <!-- <h1>Belles Electrical Contractors, LLC</h1> //-->
+                        <p>Discover the Belles Experience</p>
+                    </div>
+                    <div class="invoice-number">
+                        <p><span class="label">Invoice #:</span> ${invoiceNumber}</p>
+                        <p><span class="label">Date:</span> ${new Date(invoiceDate).toLocaleDateString()}</p>
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-section">
+                        <h3>Bill To</h3>
+                        <p>
+                            <strong>${clientName}</strong><br>
+                            ${fullAddress ? fullAddress + '<br>' : ''}
+                            ${clientEmail ? clientEmail + '<br>' : ''}
+                            ${clientPhone ? clientPhone : ''}
+                        </p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Project</h3>
+                        <p>${projectDescription}</p>
+                    </div>
+                </div>
+
+                <table class="charges-preview-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th style="text-align: right; width: 150px;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${chargesHTML}
+                    </tbody>
+                </table>
+
+                <div class="totals-section">
+                    <div class="totals-box">
+                        <div class="totals-row">
+                            <span>Subtotal:</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        ${tax > 0 ? `
+                            <div class="totals-row">
+                                <span>Tax (0%):</span>
+                                <span>$${tax.toFixed(2)}</span>
+                            </div>
+                        ` : ''}
+                        <div class="totals-row total-amount">
+                            <span>Total Amount Due:</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${notes ? `
+                    <div class="notes-section">
+                        <h4>Notes</h4>
+                        <p>${notes.replace(/\n/g, '<br>')}</p>
+                    </div>
+                ` : ''}
+
+                <div class="invoice-footer">
+                    <div class="company-address">
+                        <p>Belles Electrical Contractors</p>
+                        <p>1050 Colwell Lane, Suite 260 – Building 2</p>
+                        <p>Conshohocken, PA 19428</p>
+                    </div>
+                    <div class="thank-you">
+                        <p>Thank you for your business!</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('invoicePreview').innerHTML = previewHTML;
+        }
+
+        function downloadPDF() {
+            // Validate required fields
+            const clientName = document.getElementById('clientName').value.trim();
+            const clientId = document.getElementById('clientId').value.trim();
+            const invoiceNumberSuffix = document.getElementById('invoiceNumberSuffix').value.trim();
+            
+            if (!clientName) {
+                alert('Please enter a client name before downloading the PDF.');
+                document.getElementById('clientName').focus();
+                return;
+            }
+            
+            if (!clientId) {
+                alert('Please enter a client ID before downloading the PDF.');
+                document.getElementById('clientId').focus();
+                return;
+            }
+            
+            if (!invoiceNumberSuffix) {
+                alert('Please enter an invoice number before downloading the PDF.');
+                document.getElementById('invoiceNumberSuffix').focus();
+                return;
+            }
+            
+            const invoiceNumber = `${clientId}-${invoiceNumberSuffix}`;
+            
+            // Get the preview element
+            const element = document.getElementById('invoicePreview');
+            const originalPreviewClass = element.className;
+            const originalPreviewStyle = element.getAttribute('style');
+            
+            // Check if preview is empty
+            if (element.querySelector('.empty-message')) {
+                alert('Please fill in the form and update the preview first.');
+                return;
+            }
+
+            // Hide the form and preview section temporarily
+            const formSection = document.querySelector('.form-section');
+            const previewSection = document.querySelector('.preview-section');
+            
+            formSection.style.display = 'none';
+            
+            // Create a temporary container for better rendering
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.width = '210mm';
+            tempContainer.style.padding = '5mm';
+            tempContainer.style.background = 'white';
+            
+            const clonedElement = element.cloneNode(true);
+            clonedElement.id = 'invoicePreviewClone';
+            tempContainer.appendChild(clonedElement);
+            document.body.appendChild(tempContainer);
+            
+            // Use html2canvas to render to canvas, then create PDF
+            html2canvas(clonedElement, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                windowWidth: 794, // A4 width in pixels at 96 DPI
+                windowHeight: clonedElement.scrollHeight
+            }).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const imgWidth = 210; // A4 width in mm
+                const pageHeight = 297; // A4 height in mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                
+                while (heightLeft >= 0) {
+                    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                    position -= pageHeight;
+                }
+                
+                // Get PDF as data URL
+                const pdfData = pdf.output('dataurlstring');
+                const filename = `${clientName}-Invoice-${invoiceNumber}.pdf`;
+                
+                // Use Electron's save dialog if available
+                if (window.electron && window.electron.savePDF) {
+                    window.electron.savePDF(pdfData, filename, clientName).then(result => {
+                        // Cleanup - restore form and preview AFTER dialog closes
+                        document.body.removeChild(tempContainer);
+                        formSection.style.display = '';
+                        element.className = originalPreviewClass;
+                        if (originalPreviewStyle === null) {
+                            element.removeAttribute('style');
+                        } else {
+                            element.setAttribute('style', originalPreviewStyle);
+                        }
+
+                        // Refocus the window and invoice suffix field
+                        window.focus();
+                        const invoiceSuffixField = document.getElementById('invoiceNumberSuffix');
+                        if (invoiceSuffixField) {
+                            invoiceSuffixField.focus();
+                        }
+
+                        if (result.success) {
+                            alert(`Invoice saved successfully to:\n${result.path}`);
+                        } else if (!result.cancelled) {
+                            alert(`Error saving PDF: ${result.error}`);
+                        }
+                    });
+                } else {
+                    // Fallback to browser download
+                    pdf.save(filename);
+
+                    // Cleanup - restore form and preview
+                    document.body.removeChild(tempContainer);
+                    formSection.style.display = '';
+                    element.className = originalPreviewClass;
+                    if (originalPreviewStyle === null) {
+                        element.removeAttribute('style');
+                    } else {
+                        element.setAttribute('style', originalPreviewStyle);
+                    }
+                }
+            });
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the entire form?')) {
+                window.scrollTo(0, 0);
+                
+                document.getElementById('invoiceForm').reset();
+                
+                // Reset date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('invoiceDate').value = today;
+                
+                // Reset charges to one empty row
+                const container = document.getElementById('chargesContainer');
+                container.innerHTML = '';
+                addCharge();
+                
+                // Reset preview
+                document.getElementById('invoicePreview').innerHTML = '<div class="empty-message">Preview will appear here. Fill in the form and click "Update Preview"</div>';
+                
+                // Reset client selector
+                document.getElementById('clientSelect').value = '';
+                
+                // Ensure ALL form fields are editable
+                const formInputs = document.querySelectorAll('#invoiceForm input, #invoiceForm textarea, #invoiceForm select');
+                formInputs.forEach(input => {
+                    input.readOnly = false;
+                    input.disabled = false;
+                    input.removeAttribute('readonly');
+                    input.removeAttribute('disabled');
+                });
+                console.log('All form fields enabled');
+            }
+        }
+
+        // Initialize 
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load clients into dropdown
+            refreshClientDropdown();
+            
+            // Add event listener to client name field to check save button visibility
+            document.getElementById('clientName').addEventListener('input', checkSaveButtonVisibility);
+            
+            // Add event listener to client ID field to update invoice number display
+            document.getElementById('clientId').addEventListener('input', function() {
+                document.getElementById('clientIdDisplay').value = this.value;
+            });
+        });
+
+        // Client Management Functions
+        async function saveClient() {
+            const clientName = document.getElementById('clientName').value.trim();
+            const clientId = document.getElementById('clientId').value.trim();
+            
+            if (!clientName) {
+                alert('Please enter a client name first.');
+                return;
+            }
+
+            if (!clientId) {
+                alert('Please enter a client ID first.');
+                return;
+            }
+
+            const clientData = {
+                name: clientName,
+                id: clientId,
+                address: document.getElementById('clientAddress').value,
+                city: document.getElementById('clientCity').value,
+                state: document.getElementById('clientState').value,
+                zip: document.getElementById('clientZip').value,
+                email: document.getElementById('clientEmail').value,
+                phone: document.getElementById('clientPhone').value
+            };
+
+            // Get existing clients
+            let clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            
+            // Check if client already exists
+            if (clients[clientName]) {
+                if (!confirm(`Client "${clientName}" already exists. Overwrite?`)) {
+                    return;
+                }
+            }
+
+            // Save client
+            clients[clientName] = clientData;
+            await saveClientsToFile(clients);
+            
+            alert(`Client "${clientName}" saved successfully!`);
+            refreshClientDropdown();
+            checkSaveButtonVisibility();
+            
+            // Ensure invoice suffix field is unlocked
+            const invoiceSuffixField = document.getElementById('invoiceNumberSuffix');
+            invoiceSuffixField.readOnly = false;
+            invoiceSuffixField.disabled = false;
+        }
+
+        function loadClient() {
+            const clientSelect = document.getElementById('clientSelect');
+            const clientName = clientSelect.value;
+
+            if (!clientName) {
+                document.getElementById('clientIdDisplay').value = '';
+                return;
+            }
+
+            const clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            const clientData = clients[clientName];
+
+            if (clientData) {
+                document.getElementById('clientName').value = clientData.name || '';
+                document.getElementById('clientId').value = clientData.id || '';
+                document.getElementById('clientIdDisplay').value = clientData.id || '';
+                document.getElementById('clientAddress').value = clientData.address || '';
+                document.getElementById('clientCity').value = clientData.city || '';
+                document.getElementById('clientState').value = clientData.state || '';
+                document.getElementById('clientZip').value = clientData.zip || '';
+                document.getElementById('clientEmail').value = clientData.email || '';
+                document.getElementById('clientPhone').value = clientData.phone || '';
+            }
+            
+            checkSaveButtonVisibility();
+        }
+
+        async function deleteClient() {
+            const clientSelect = document.getElementById('clientSelect');
+            const clientName = clientSelect.value;
+
+            if (!clientName) {
+                alert('Please select a client to delete.');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete "${clientName}"?`)) {
+                return;
+            }
+
+            let clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            delete clients[clientName];
+            await saveClientsToFile(clients);
+
+            alert(`Client "${clientName}" deleted successfully!`);
+            clientSelect.value = '';
+            refreshClientDropdown();
+            checkSaveButtonVisibility();
+        }
+
+        function refreshClientDropdown() {
+            const clientSelect = document.getElementById('clientSelect');
+            const clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            
+            // Store current selection
+            const currentValue = clientSelect.value;
+            
+            // Rebuild dropdown
+            clientSelect.innerHTML = '<option value="">-- Select a saved client --</option>';
+            
+            Object.keys(clients).sort().forEach(clientName => {
+                const option = document.createElement('option');
+                option.value = clientName;
+                option.textContent = clientName;
+                clientSelect.appendChild(option);
+            });
+            
+            // Restore selection
+            clientSelect.value = currentValue;
+        }
+
+        function checkSaveButtonVisibility() {
+            const clientName = document.getElementById('clientName').value.trim();
+            const saveButtonContainer = document.getElementById('saveClientButtonContainer');
+            
+            if (!clientName) {
+                saveButtonContainer.style.display = 'none';
+                return;
+            }
+            
+            const clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            
+            // Show button only if client name doesn't exist in saved clients
+            if (clients[clientName]) {
+                saveButtonContainer.style.display = 'none';
+            } else {
+                saveButtonContainer.style.display = 'block';
+            }
+        }
+
+        function exportClients() {
+            const clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            
+            if (Object.keys(clients).length === 0) {
+                alert('No clients to export.');
+                return;
+            }
+
+            const dataStr = JSON.stringify(clients, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Belles-Clients-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert(`Exported ${Object.keys(clients).length} client(s) successfully!`);
+        }
+
+        function exportEmbeddedClients() {
+            const clients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+            
+            if (Object.keys(clients).length === 0) {
+                alert('No clients to export.');
+                return;
+            }
+
+            // Generate the embedded code
+            const embeddedCode = `const EMBEDDED_CLIENTS = ${JSON.stringify(clients, null, 4)};`;
+            
+            // Show modal with instructions
+            showEmbeddedExportModal(embeddedCode);
+        }
+
+        function showEmbeddedExportModal(code) {
+            // Create modal dynamically
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>💾 Save Clients to HTML</h2>
+                        <button class="close-modal" onclick="this.closest('.modal').remove(); document.body.style.overflow='auto';">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <h3>Instructions:</h3>
+                        <ol style="line-height: 1.8;">
+                            <li>Click the "Copy Code" button below</li>
+                            <li>Open this HTML file in a text editor (Notepad, VS Code, etc.)</li>
+                            <li>Find the section that says <code>EMBEDDED_CLIENTS = {</code></li>
+                            <li>Replace that entire line and the closing <code>};</code> with the copied code</li>
+                            <li>Save the HTML file</li>
+                            <li>Reload this page - your clients will load automatically!</li>
+                        </ol>
+                        
+                        <h3>Code to Copy:</h3>
+                        <div class="code-block" id="embeddedCodeBlock" style="cursor: pointer; user-select: all;">${code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                        
+                        <button type="button" class="btn-primary" onclick="copyEmbeddedCode()" style="width: 100%; margin-top: 10px;">📋 Copy Code</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            // Close on outside click
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.remove();
+                    document.body.style.overflow = 'auto';
+                }
+            };
+        }
+
+        function copyEmbeddedCode() {
+            const codeBlock = document.getElementById('embeddedCodeBlock');
+            const range = document.createRange();
+            range.selectNode(codeBlock);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            try {
+                document.execCommand('copy');
+                alert('Code copied to clipboard! Now paste it into the HTML file as instructed.');
+            } catch (err) {
+                alert('Failed to copy. Please manually select and copy the code.');
+            }
+            
+            window.getSelection().removeAllRanges();
+        }
+
+        async function loadClientsFromFile() {
+            if (!window.electron || !window.electron.getClients) {
+                return;
+            }
+
+            const result = await window.electron.getClients();
+            if (result && result.success) {
+                const clients = result.clients || {};
+                localStorage.setItem('bellesClients', JSON.stringify(clients));
+            }
+        }
+
+        async function saveClientsToFile(clients) {
+            localStorage.setItem('bellesClients', JSON.stringify(clients));
+            if (!window.electron || !window.electron.saveClients) {
+                return;
+            }
+
+            await window.electron.saveClients(clients);
+        }
+
+        function importClients() {
+            const fileInput = document.getElementById('clientImportFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const importedClients = JSON.parse(e.target.result);
+                    let existingClients = JSON.parse(localStorage.getItem('bellesClients')) || {};
+                    
+                    let addedCount = 0;
+                    Object.keys(importedClients).forEach(clientName => {
+                        if (!existingClients[clientName]) {
+                            existingClients[clientName] = importedClients[clientName];
+                            addedCount++;
+                        }
+                    });
+
+                    await saveClientsToFile(existingClients);
+                    alert(`Imported ${addedCount} new client(s) successfully!`);
+                    refreshClientDropdown();
+                } catch (error) {
+                    alert('Error importing clients. Please make sure the file is valid JSON.');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            fileInput.value = '';
+        }
+
+        // Initialize clients on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('invoiceDate').value = today;
+            
+            // Add first charge row
+            addCharge();
+            
+            // Load clients from JSON file and refresh dropdown
+            await loadClientsFromFile();
+            refreshClientDropdown();
+            
+            // Add event listener to client name field to check save button visibility
+            document.getElementById('clientName').addEventListener('input', checkSaveButtonVisibility);
+            
+            // Add event listener to client ID field to update invoice number display
+            document.getElementById('clientId').addEventListener('input', function() {
+                document.getElementById('clientIdDisplay').value = this.value;
+            });
+        });
+
+        // Help Modal Functions
+        function openHelpModal() {
+            document.getElementById('helpModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('helpModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+    </script>
+</body>
+</html>

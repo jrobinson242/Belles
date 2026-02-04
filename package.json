@@ -1,0 +1,42 @@
+{
+  "name": "belles-invoice-generator",
+  "version": "1.0.0",
+  "description": "Invoice Generator for Belles Electrical Contractors",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win --publish never"
+  },
+  "author": "Belles Electrical Contractors",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.belles.invoice",
+    "productName": "Belles Invoice Generator",
+    "files": [
+      "main.js",
+      "preload.js",
+      "bellesinvoice.html",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
